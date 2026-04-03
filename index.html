@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NutriCalc — LogomaniaJF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g-deep:#1a3d2b;--g-mid:#2d6a4f;--g-bright:#40916c;--g-light:#74c69d;--g-pale:#d8f3dc;
+  --cream:#faf9f4;--cream-w:#f2ede3;--charcoal:#1c1c1e;--muted:#6b7280;--white:#ffffff;
+  --gold:#c9a84c;--gold-l:#f0d88a;--red:#cc5555;--verde:#4a9c6f;
+  --fd:'Playfair Display',Georgia,serif;--fb:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--cream);color:var(--charcoal);overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--g-bright);border-radius:3px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 48px;background:rgba(250,249,244,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(64,145,108,.15);transition:padding .3s,box-shadow .3s}
+nav.scrolled{padding:14px 48px;box-shadow:0 4px 24px rgba(26,61,43,.08)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--g-mid),var(--g-bright));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-logo-text{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--g-deep);letter-spacing:-.3px}
+.nav-logo-text span{color:var(--g-bright)}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--g-deep)}
+.nav-cta{background:var(--g-deep)!important;color:var(--white)!important;padding:10px 22px;border-radius:8px;font-weight:600!important;transition:background .2s,transform .15s!important}
+.nav-cta:hover{background:var(--g-mid)!important;transform:translateY(-1px)}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:120px 48px 80px;gap:60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-200px;right:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(116,198,157,.18) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 70%);pointer-events:none}
+.orb{position:absolute;border-radius:50%;pointer-events:none;opacity:.6}
+.orb-1{width:320px;height:320px;background:radial-gradient(circle,rgba(64,145,108,.12),transparent);top:15%;right:10%;animation:float1 8s ease-in-out infinite}
+.orb-2{width:180px;height:180px;background:radial-gradient(circle,rgba(201,168,76,.15),transparent);top:60%;left:5%;animation:float2 6s ease-in-out infinite}
+.orb-3{width:100px;height:100px;background:radial-gradient(circle,rgba(116,198,157,.2),transparent);top:30%;left:45%;animation:float1 10s ease-in-out infinite reverse}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-30px) scale(1.05)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+.hero-content{position:relative;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--g-pale);border:1px solid rgba(64,145,108,.3);color:var(--g-mid);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:100px;margin-bottom:28px;opacity:0;animation:slideUp .6s ease .1s forwards}
+.hero-badge::before{content:'';width:6px;height:6px;background:var(--g-bright);border-radius:50%;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.hero-title{font-family:var(--fd);font-size:clamp(48px,6vw,80px);font-weight:900;line-height:1.05;color:var(--g-deep);margin-bottom:8px;opacity:0;animation:slideUp .7s ease .25s forwards}
+.hero-title em{font-style:italic;color:var(--g-bright);position:relative}
+.hero-title em::after{content:'';position:absolute;bottom:2px;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--g-bright),var(--gold));border-radius:2px;transform:scaleX(0);transform-origin:left;animation:underlineIn .6s ease 1s forwards}
+@keyframes underlineIn{to{transform:scaleX(1)}}
+.hero-subtitle{font-family:var(--fd);font-size:clamp(20px,2.5vw,32px);font-weight:400;font-style:italic;color:var(--gold);margin-bottom:24px;opacity:0;animation:slideUp .7s ease .35s forwards}
+.hero-desc{font-size:17px;line-height:1.75;color:var(--muted);max-width:520px;margin-bottom:44px;opacity:0;animation:slideUp .7s ease .5s forwards}
+.hero-desc strong{color:var(--charcoal);font-weight:600}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;opacity:0;animation:slideUp .7s ease .65s forwards}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* BUTTONS */
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--g-deep),var(--g-mid));color:var(--white);font-family:var(--fb);font-size:15px;font-weight:600;letter-spacing:.3px;padding:16px 32px;border-radius:12px;text-decoration:none;border:none;cursor:pointer;box-shadow:0 8px 32px rgba(26,61,43,.25);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.1),transparent);opacity:0;transition:opacity .2s}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(26,61,43,.35)}
+.btn-primary:hover::before{opacity:1}
+.btn-secondary{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--g-deep);font-family:var(--fb);font-size:15px;font-weight:600;padding:16px 28px;border-radius:12px;text-decoration:none;border:2px solid rgba(26,61,43,.25);cursor:pointer;transition:all .2s}
+.btn-secondary:hover{background:var(--g-pale);border-color:var(--g-bright);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:32px;margin-top:52px;opacity:0;animation:slideUp .7s ease .8s forwards}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat-num{font-family:var(--fd);font-size:28px;font-weight:900;color:var(--g-deep)}
+.stat-num span{color:var(--gold)}
+.stat-label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.3px}
+.stat-divider{width:1px;background:rgba(26,61,43,.15);align-self:stretch}
+
+/* APP MOCKUP */
+.hero-visual{position:relative;z-index:2;opacity:0;animation:slideRight .9s ease .4s forwards}
+@keyframes slideRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.app-window{background:var(--white);border-radius:20px;box-shadow:0 40px 120px rgba(26,61,43,.2),0 8px 32px rgba(0,0,0,.08);overflow:hidden;transform:perspective(1200px) rotateY(-8deg) rotateX(3deg);transition:transform .5s}
+.app-window:hover{transform:perspective(1200px) rotateY(-3deg) rotateX(1deg)}
+.app-titlebar{background:#2b2b2b;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.titlebar-dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+.titlebar-title{font-family:var(--fm);font-size:12px;color:#aaa;margin:0 auto}
+.app-body{display:grid;grid-template-columns:200px 1fr 280px;height:420px}
+.app-sidebar{background:#f0f0f0;border-right:1px solid #ddd;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.sidebar-label{font-size:10px;font-weight:700;color:#7a7a7a;letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin-bottom:4px}
+.sidebar-item{padding:8px 10px;border-radius:6px;font-size:11px;color:#4a4a4a;cursor:pointer;transition:background .15s}
+.sidebar-item.active{background:#2b2b2b;color:white}
+.sidebar-item:hover:not(.active){background:#e0e0e0}
+.app-form{background:#e8e8e8;padding:16px;overflow:hidden}
+.form-section-title{font-size:10px;font-weight:700;color:#4a4a4a;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.form-card{background:white;border-radius:8px;padding:12px;margin-bottom:12px;border:1px solid #ddd}
+.form-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.form-row:last-child{margin-bottom:0}
+.form-label{font-size:10px;color:#7a7a7a;white-space:nowrap}
+.form-input{height:24px;border-radius:4px;background:#e8e8e8;border:none;flex:1;max-width:80px}
+.form-combo{height:24px;border-radius:4px;background:#e8e8e8;border:none;flex:2}
+.unit-badge{background:#2b2b2b;color:white;font-size:9px;padding:2px 6px;border-radius:4px;font-family:var(--fm)}
+.del-btn{width:20px;height:20px;border-radius:4px;background:#cc5555;display:flex;align-items:center;justify-content:center;font-size:10px;color:white;cursor:pointer}
+.add-btn-mock{display:inline-flex;align-items:center;gap:4px;background:#4a4a4a;color:white;font-size:9px;padding:4px 10px;border-radius:4px;cursor:pointer}
+.app-preview{background:#f0f0f0;border-left:1px solid #ddd;padding:16px}
+.preview-title{font-size:10px;font-weight:700;color:#4a4a4a;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.nutri-header{background:#2b2b2b;color:white;font-size:9px;font-weight:700;letter-spacing:.5px;text-align:center;padding:6px;border-radius:4px 4px 0 0}
+.nutri-subheader{background:#e8e8e8;padding:4px 6px;font-size:8px;color:#4a4a4a;line-height:1.5}
+.nutri-col-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;background:#7a7a7a;padding:3px 6px}
+.nutri-col-header span{font-size:7.5px;color:white;text-align:center}
+.nutri-col-header span:first-child{text-align:left}
+.nutri-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:3px 6px}
+.nutri-row:nth-child(odd){background:white}.nutri-row:nth-child(even){background:#f5f5f5}
+.nutri-row span{font-size:7.5px;color:#2b2b2b;text-align:center}
+.nutri-row span:first-child{text-align:left;font-weight:600}
+.nutri-row.sub span:first-child{font-style:italic;font-weight:400;padding-left:8px}
+.nutri-footer{background:#e8e8e8;padding:4px 6px;font-size:7px;color:#7a7a7a;line-height:1.5;border-radius:0 0 4px 4px}
+.app-floating-badge{position:absolute;background:linear-gradient(135deg,var(--g-deep),var(--g-mid));color:white;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(26,61,43,.3);display:flex;align-items:center;gap:8px}
+.badge-anvisa{top:-20px;right:-20px;animation:badgeFloat 4s ease-in-out infinite}
+.badge-free{bottom:20px;left:-30px;animation:badgeFloat 4s ease-in-out infinite 1s}
+@keyframes badgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* SECTIONS */
+section{padding:100px 48px}
+.section-tag{display:inline-flex;align-items:center;gap:8px;color:var(--g-bright);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.section-tag::before{content:'';width:24px;height:2px;background:var(--g-bright)}
+.section-title{font-family:var(--fd);font-size:clamp(32px,4vw,52px);font-weight:900;line-height:1.1;color:var(--g-deep);margin-bottom:20px}
+.section-desc{font-size:17px;line-height:1.75;color:var(--muted);max-width:580px}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}.reveal-delay-3{transition-delay:.3s}.reveal-delay-4{transition-delay:.4s}
+
+/* FEATURES */
+#features{background:var(--g-deep);position:relative;overflow:hidden}
+#features::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%2340916c' fill-opacity='0.15'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+#features .section-tag,#features .section-tag::before{color:var(--g-light);background:var(--g-light)}
+#features .section-title{color:var(--white)}
+#features .section-desc{color:rgba(255,255,255,.6)}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+.feature-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:36px 32px;position:relative;overflow:hidden;transition:transform .3s,background .3s,border-color .3s;cursor:default}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--g-light),transparent);opacity:0;transition:opacity .3s}
+.feature-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.08);border-color:rgba(116,198,157,.3)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(116,198,157,.2),rgba(64,145,108,.1));border:1px solid rgba(116,198,157,.3);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:24px}
+.feature-title{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--white);margin-bottom:12px}
+.feature-desc{font-size:15px;line-height:1.7;color:rgba(255,255,255,.55)}
+
+/* HOW IT WORKS */
+#como-funciona{background:var(--cream-w)}
+.steps-container{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:60px;position:relative}
+.steps-container::before{content:'';position:absolute;top:36px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(90deg,var(--g-pale),var(--g-bright),var(--g-pale));z-index:0}
+.step{position:relative;z-index:1;text-align:center;padding:0 16px}
+.step-number{width:72px;height:72px;border-radius:50%;background:var(--white);border:3px solid var(--g-bright);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-family:var(--fd);font-size:24px;font-weight:900;color:var(--g-mid);box-shadow:0 8px 24px rgba(64,145,108,.2);transition:transform .3s,box-shadow .3s}
+.step:hover .step-number{transform:scale(1.1);box-shadow:0 12px 36px rgba(64,145,108,.35)}
+.step-title{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--g-deep);margin-bottom:10px}
+.step-desc{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* CONFORMIDADE */
+#conformidade{background:linear-gradient(135deg,var(--g-pale) 0%,var(--cream) 100%)}
+.compliance-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:60px}
+.compliance-card{background:var(--white);border-radius:20px;padding:32px;box-shadow:0 24px 80px rgba(26,61,43,.12)}
+.compliance-card-title{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--g-deep);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.compliance-list{list-style:none;display:flex;flex-direction:column;gap:14px}
+.compliance-list li{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--muted);line-height:1.5}
+.compliance-check{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--g-mid),var(--g-bright));display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:11px;color:white}
+.compliance-pillars{display:flex;flex-direction:column;gap:16px}
+.pillar{background:var(--white);border-radius:14px;padding:20px 24px;border-left:4px solid var(--g-bright);box-shadow:0 4px 16px rgba(26,61,43,.06);transition:transform .2s,box-shadow .2s}
+.pillar:hover{transform:translateX(8px);box-shadow:0 8px 28px rgba(26,61,43,.1)}
+.pillar-title{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--g-deep);margin-bottom:6px}
+.pillar-desc{font-size:14px;color:var(--muted);line-height:1.5}
+
+/* DOWNLOAD */
+#download{background:var(--charcoal);text-align:center;position:relative;overflow:hidden}
+#download::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(64,145,108,.15) 0%,transparent 60%);pointer-events:none}
+#download .section-tag{justify-content:center;color:var(--g-light)}
+#download .section-tag::before{background:var(--g-light)}
+#download .section-title{color:var(--white);max-width:700px;margin:0 auto 16px}
+#download .section-desc{color:rgba(255,255,255,.5);margin:0 auto 48px;text-align:center}
+.download-card{display:inline-flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:48px 60px;gap:24px;position:relative;z-index:1}
+.download-meta{display:flex;gap:32px;align-items:center}
+.meta-item{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.45)}
+.meta-dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.2)}
+
+/* ── DOWNLOAD BUTTON ── */
+.btn-download{display:inline-flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--g-bright),var(--g-mid));color:var(--white);font-family:var(--fb);font-size:17px;font-weight:700;letter-spacing:.3px;padding:20px 44px;border-radius:14px;text-decoration:none;border:none;cursor:pointer;box-shadow:0 16px 48px rgba(64,145,108,.4);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.btn-download::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .5s}
+.btn-download:hover{transform:translateY(-4px);box-shadow:0 24px 60px rgba(64,145,108,.5)}
+.btn-download:hover::before{left:100%}
+.btn-download:active{transform:translateY(-1px)}
+.btn-download.downloading{animation:downloadPulse 1s ease infinite}
+@keyframes downloadPulse{0%,100%{box-shadow:0 16px 48px rgba(64,145,108,.4)}50%{box-shadow:0 16px 60px rgba(64,145,108,.7)}}
+
+.download-progress{display:none;width:100%;max-width:360px;background:rgba(255,255,255,.1);border-radius:100px;overflow:hidden;height:6px}
+.download-progress.show{display:block}
+.download-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--g-light),var(--g-bright));border-radius:100px;transition:width .3s ease}
+.download-status{font-size:13px;color:rgba(255,255,255,.5);min-height:20px}
+.download-version{font-family:var(--fm);font-size:12px;color:rgba(255,255,255,.3)}
+
+/* FOOTER */
+footer{background:#111;padding:60px 48px 32px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:60px;margin-bottom:48px}
+.footer-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.footer-logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--g-mid),var(--g-bright));display:flex;align-items:center;justify-content:center;font-size:16px}
+.footer-logo-name{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--white)}
+.footer-logo-name span{color:var(--g-light)}
+.footer-tagline{font-size:14px;color:rgba(255,255,255,.4);line-height:1.6;max-width:300px}
+.footer-heading{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:16px}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-links a{font-size:14px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--g-light)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:28px;display:flex;align-items:center;justify-content:space-between}
+.footer-copy,.footer-made{font-size:13px;color:rgba(255,255,255,.3)}
+.footer-made span{color:var(--g-light)}
+
+@media(max-width:1024px){
+  .hero{grid-template-columns:1fr;padding:120px 32px 60px}
+  .hero-visual{display:none}
+  .features-grid{grid-template-columns:1fr 1fr}
+  .steps-container{grid-template-columns:1fr 1fr;gap:40px}
+  .steps-container::before{display:none}
+  .compliance-grid{grid-template-columns:1fr;gap:40px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  nav{padding:16px 24px}.nav-links{display:none}
+  section{padding:72px 24px}.hero{padding:100px 24px 60px}
+  .features-grid,.steps-container{grid-template-columns:1fr}
+  .download-card{padding:32px 24px}
+  .footer-grid{grid-template-columns:1fr;gap:32px}
+  footer{padding:48px 24px 24px}
+}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🥦</div>
+    <span class="nav-logo-text">Nutri<span>Calc</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Funcionalidades</a>
+    <a href="#como-funciona">Como Funciona</a>
+    <a href="#conformidade">ANVISA</a>
+    <a href="#download" class="nav-cta">Download Grátis</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  <div class="hero-content">
+    <div class="hero-badge">LogomaniaJF · Software Nutricional</div>
+    <h1 class="hero-title">Tabela Nutricional<br><em>Profissional</em></h1>
+    <p class="hero-subtitle">em poucos cliques.</p>
+    <p class="hero-desc">O <strong>NutriCalc</strong> é um software completo para cálculo e geração de tabelas nutricionais conforme a <strong>RDC 429/2020 da ANVISA</strong>. Gerencie receitas, ingredientes e aditivos com precisão — sem precisar de internet.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="iniciarDownload()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Baixar Versão de Teste
+      </button>
+      <a href="https://github.com/Rick14160/NutriCalc" target="_blank" class="btn-secondary">Ver no GitHub →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">200<span>+</span></span><span class="stat-label">Alimentos cadastrados</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">RDC<span> 429</span></span><span class="stat-label">Norma ANVISA 2020</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">100<span>%</span></span><span class="stat-label">Offline · Gratuito</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="app-floating-badge badge-anvisa"><span>✅</span> Conforme ANVISA</div>
+    <div class="app-window">
+      <div class="app-titlebar">
+        <div class="titlebar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="titlebar-title">NutriCalc — Calculadora Nutricional</span>
+      </div>
+      <div class="app-body">
+        <div class="app-sidebar">
+          <div class="sidebar-label">Receitas</div>
+          <div class="sidebar-item active">🎂 Bolo de Chocolate</div>
+          <div class="sidebar-item">🍞 Pão Integral</div>
+          <div class="sidebar-item">🥗 Granola Premium</div>
+          <div class="sidebar-item">🍪 Cookie Aveia</div>
+        </div>
+        <div class="app-form">
+          <div class="form-section-title">Ingredientes</div>
+          <div class="form-card">
+            <div class="form-row"><span class="form-label">Alimento:</span><div class="form-combo"></div><span class="form-label">Qtd:</span><div class="form-input"></div><span class="unit-badge">g</span><div class="del-btn">✕</div></div>
+            <div class="form-row"><span class="form-label">Alimento:</span><div class="form-combo"></div><span class="form-label">Qtd:</span><div class="form-input"></div><span class="unit-badge">ml</span><div class="del-btn">✕</div></div>
+            <div style="margin-top:8px"><div class="add-btn-mock">+ Adicionar</div></div>
+          </div>
+          <div class="form-section-title">Conservantes & Aditivos</div>
+          <div class="form-card">
+            <div class="form-row"><span class="form-label">Conservante:</span><div class="form-combo" style="flex:3"></div><span class="form-label">Qtd:</span><div class="form-input" style="max-width:50px"></div><span class="unit-badge">g</span><div class="del-btn">✕</div></div>
+          </div>
+        </div>
+        <div class="app-preview">
+          <div class="preview-title">Visualização</div>
+          <div class="nutri-header">INFORMAÇÃO NUTRICIONAL</div>
+          <div class="nutri-subheader">Porções por embalagem: 8<br>Porção: 45 g (1 fatia)</div>
+          <div class="nutri-col-header"><span></span><span>100g</span><span>45g</span><span>%VD*</span></div>
+          <div class="nutri-row"><span>Valor energético</span><span>312</span><span>140</span><span>7%</span></div>
+          <div class="nutri-row sub"><span>Carboidratos</span><span>48.2</span><span>21.7</span><span>7%</span></div>
+          <div class="nutri-row sub"><span>Açúcares totais</span><span>22.1</span><span>9.9</span><span>**</span></div>
+          <div class="nutri-row"><span>Proteínas</span><span>6.4</span><span>2.9</span><span>4%</span></div>
+          <div class="nutri-row sub"><span>Gorduras totais</span><span>11.2</span><span>5.0</span><span>8%</span></div>
+          <div class="nutri-row sub"><span>Gorduras sat.</span><span>4.1</span><span>1.8</span><span>8%</span></div>
+          <div class="nutri-row"><span>Fibra alimentar</span><span>1.8</span><span>0.8</span><span>3%</span></div>
+          <div class="nutri-row"><span>Sódio (mg)</span><span>210</span><span>94</span><span>4%</span></div>
+          <div class="nutri-footer">*% Valores Diários com base em uma dieta de 2.000 kcal. ** Não possui VDR.</div>
+        </div>
+      </div>
+    </div>
+    <div class="app-floating-badge badge-free"><span>🆓</span> Download Gratuito</div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag reveal">Funcionalidades</div>
+  <h2 class="section-title reveal reveal-delay-1">Tudo que você precisa<br>em um só lugar.</h2>
+  <p class="section-desc reveal reveal-delay-2">Desenvolvido para profissionais de alimentação, nutricionistas e pequenos produtores que precisam de precisão, agilidade e conformidade legal.</p>
+  <div class="features-grid">
+    <div class="feature-card reveal reveal-delay-1"><div class="feature-icon">📋</div><div class="feature-title">Banco de Alimentos Completo</div><div class="feature-desc">Mais de 200 alimentos cadastrados com base na TACO e ANVISA, incluindo laticínios, carnes, farinhas, frutas, legumes e muito mais.</div></div>
+    <div class="feature-card reveal reveal-delay-2"><div class="feature-icon">⚖️</div><div class="feature-title">Suporte a g, ml e kg</div><div class="feature-desc">Informe quantidades em gramas, mililitros ou quilogramas. O NutriCalc converte automaticamente para os cálculos corretos.</div></div>
+    <div class="feature-card reveal reveal-delay-3"><div class="feature-icon">🧪</div><div class="feature-title">Conservantes & Aditivos</div><div class="feature-desc">Base completa de conservantes com código INS, função e teor de sódio. Inclua-os na receita e veja o impacto na tabela final.</div></div>
+    <div class="feature-card reveal reveal-delay-1"><div class="feature-icon">✏️</div><div class="feature-title">Ingredientes Personalizados</div><div class="feature-desc">Cadastre alimentos ou conservantes que não estão na base. Informe os valores nutricionais e eles ficam salvos permanentemente.</div></div>
+    <div class="feature-card reveal reveal-delay-2"><div class="feature-icon">🗂️</div><div class="feature-title">Gestão de Receitas</div><div class="feature-desc">Crie, salve, edite e exclua receitas com nome. Todos os dados ficam salvos localmente e disponíveis na próxima abertura.</div></div>
+    <div class="feature-card reveal reveal-delay-3"><div class="feature-icon">🖥️</div><div class="feature-title">100% Offline</div><div class="feature-desc">Funciona sem internet. Instale uma vez e use para sempre. Seus dados ficam protegidos no seu próprio computador.</div></div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="section-tag reveal">Como Funciona</div>
+  <h2 class="section-title reveal reveal-delay-1">Da receita à tabela<br>em 4 passos simples.</h2>
+  <p class="section-desc reveal reveal-delay-2">Sem complicação. Sem fórmulas manuais. O NutriCalc faz todo o cálculo por você.</p>
+  <div class="steps-container">
+    <div class="step reveal reveal-delay-1"><div class="step-number">1</div><div class="step-title">Crie sua Receita</div><div class="step-desc">Dê um nome e crie uma nova pasta de receita. Organize todos os seus produtos num só lugar.</div></div>
+    <div class="step reveal reveal-delay-2"><div class="step-number">2</div><div class="step-title">Adicione Ingredientes</div><div class="step-desc">Selecione alimentos do banco de dados, informe a quantidade e a unidade (g, ml ou kg).</div></div>
+    <div class="step reveal reveal-delay-3"><div class="step-number">3</div><div class="step-title">Configure a Embalagem</div><div class="step-desc">Informe o número de porções, o peso da porção, a medida caseira e o peso total do produto.</div></div>
+    <div class="step reveal reveal-delay-4"><div class="step-number">4</div><div class="step-title">Visualize & Salve</div><div class="step-desc">Clique em Calcular e veja a tabela nutricional completa no padrão ANVISA, pronta para uso.</div></div>
+  </div>
+</section>
+
+<!-- CONFORMIDADE -->
+<section id="conformidade">
+  <div class="compliance-grid">
+    <div>
+      <div class="section-tag reveal">Conformidade Legal</div>
+      <h2 class="section-title reveal reveal-delay-1">Desenvolvido<br>seguindo a ANVISA.</h2>
+      <p class="section-desc reveal reveal-delay-2">O NutriCalc foi construído com base na resolução <strong style="color:var(--g-deep)">RDC nº 429/2020</strong> da ANVISA, que define os requisitos de rotulagem nutricional de alimentos embalados no Brasil.</p>
+      <div class="compliance-pillars" style="margin-top:32px">
+        <div class="pillar reveal reveal-delay-1"><div class="pillar-title">%VD calculado automaticamente</div><div class="pillar-desc">Percentuais de Valores Diários baseados em dieta de 2.000 kcal, conforme tabela oficial ANVISA.</div></div>
+        <div class="pillar reveal reveal-delay-2"><div class="pillar-title">Sódio em miligramas</div><div class="pillar-desc">Exibição em mg na tabela final, convertido automaticamente dos valores internos em gramas.</div></div>
+        <div class="pillar reveal reveal-delay-3"><div class="pillar-title">Açúcares adicionados destacados</div><div class="pillar-desc">Declaração separada de açúcares totais e adicionados, conforme a norma vigente.</div></div>
+      </div>
+    </div>
+    <div class="compliance-visual reveal reveal-delay-2">
+      <div class="compliance-card">
+        <div class="compliance-card-title"><span style="font-size:28px">📄</span>O que a tabela inclui</div>
+        <ul class="compliance-list">
+          <li><div class="compliance-check">✓</div>Valor energético em kcal e kJ</li>
+          <li><div class="compliance-check">✓</div>Carboidratos totais e açúcares totais</li>
+          <li><div class="compliance-check">✓</div>Açúcares adicionados (RDC 429)</li>
+          <li><div class="compliance-check">✓</div>Proteínas e gorduras totais</li>
+          <li><div class="compliance-check">✓</div>Gorduras saturadas e trans</li>
+          <li><div class="compliance-check">✓</div>Fibra alimentar</li>
+          <li><div class="compliance-check">✓</div>Sódio em mg</li>
+          <li><div class="compliance-check">✓</div>Coluna por 100g e por porção</li>
+          <li><div class="compliance-check">✓</div>%VD conforme ANVISA</li>
+          <li><div class="compliance-check">✓</div>Rodapé com declaração obrigatória</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="section-tag reveal">Download</div>
+  <h2 class="section-title reveal reveal-delay-1">Comece a usar<br>agora mesmo.</h2>
+  <p class="section-desc reveal reveal-delay-2">Versão de teste gratuita. Sem instalação complexa — baixe e execute.</p>
+  <div class="download-card reveal reveal-delay-3">
+    <div class="download-meta">
+      <div class="meta-item">🖥️ Windows</div>
+      <div class="meta-dot"></div>
+      <div class="meta-item">⚡ Executável único</div>
+      <div class="meta-dot"></div>
+      <div class="meta-item">🔒 100% Local</div>
+      <div class="meta-dot"></div>
+      <div class="meta-item">🆓 Gratuito</div>
+    </div>
+
+    <button class="btn-download" id="btn-dl" onclick="iniciarDownload()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span id="btn-dl-text">Baixar NutriCalc — Versão de Teste</span>
+    </button>
+
+    <div class="download-progress" id="dl-progress"><div class="download-progress-bar" id="dl-bar"></div></div>
+    <div class="download-status" id="dl-status"></div>
+    <div class="download-version">NutriCalc.exe · 13 MB · Windows 10/11</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo"><div class="footer-logo-icon">🥦</div><div class="footer-logo-name">Nutri<span>Calc</span></div></div>
+      <p class="footer-tagline">Software de cálculo de tabelas nutricionais desenvolvido pela <strong style="color:rgba(255,255,255,.6)">LogomaniaJF</strong>. Preciso, confiável e conforme a legislação brasileira.</p>
+    </div>
+    <div>
+      <div class="footer-heading">Produto</div>
+      <ul class="footer-links">
+        <li><a href="#features">Funcionalidades</a></li>
+        <li><a href="#como-funciona">Como Funciona</a></li>
+        <li><a href="#conformidade">Conformidade ANVISA</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Projeto</div>
+      <ul class="footer-links">
+        <li><a href="https://github.com/Rick14160/NutriCalc" target="_blank">GitHub</a></li>
+        <li><a href="https://github.com/Rick14160/NutriCalc/releases" target="_blank">Releases</a></li>
+        <li><a href="https://github.com/Rick14160/NutriCalc/issues" target="_blank">Reportar Bug</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 LogomaniaJF. Todos os direitos reservados.</span>
+    <span class="footer-made">Feito com <span>♥</span> em Juiz de Fora</span>
+  </div>
+</footer>
+
+<script>
+// NAV scroll
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',scrollY>40));
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}});
+},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── DOWNLOAD ──────────────────────────────────────────────────────────────────
+function iniciarDownload() {
+  const btn    = document.getElementById('btn-dl');
+  const txt    = document.getElementById('btn-dl-text');
+  const prog   = document.getElementById('dl-progress');
+  const bar    = document.getElementById('dl-bar');
+  const status = document.getElementById('dl-status');
+
+  // Feedback visual imediato
+  btn.classList.add('downloading');
+  txt.textContent = 'Preparando download...';
+  prog.classList.add('show');
+  status.textContent = 'Iniciando...';
+
+  // Anima a barra de progresso
+  let pct = 0;
+  const interval = setInterval(()=>{
+    pct = Math.min(pct + Math.random()*18, 85);
+    bar.style.width = pct + '%';
+    if(pct > 30)  status.textContent = 'Baixando NutriCalc.exe...';
+    if(pct > 60)  status.textContent = 'Quase pronto...';
+  }, 200);
+
+  // Cria link oculto e dispara download do arquivo local
+  const a = document.createElement('a');
+  a.href = 'files/NutriCalc.exe';
+  a.download = 'NutriCalc.exe';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  // Finaliza animação
+  setTimeout(()=>{
+    clearInterval(interval);
+    bar.style.width = '100%';
+    status.textContent = '✅ Download iniciado! Verifique sua pasta de Downloads.';
+    btn.classList.remove('downloading');
+    txt.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Download iniciado!';
+    setTimeout(()=>{
+      txt.textContent = 'Baixar NutriCalc — Versão de Teste';
+      prog.classList.remove('show');
+      bar.style.width = '0%';
+      status.textContent = '';
+    }, 4000);
+  }, 1800);
+}
+</script>
+</body>
+</html>
